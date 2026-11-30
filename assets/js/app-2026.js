@@ -732,23 +732,23 @@
       var lastX = 0, lastY = 0;
 
       var networkNodes = [
-        { nameEs: 'MIAMI HQ', nameEn: 'MIAMI HQ', lat: 25.76, lon: -80.19, hq: true, showLabel: true },
-        { nameEs: 'Venezuela', nameEn: 'Venezuela', lat: 10.48, lon: -66.90, keyNode: true, showLabel: true },
-        { nameEs: 'Brasil', nameEn: 'Brazil', lat: -15.79, lon: -47.88, keyNode: true, showLabel: true },
-        { nameEs: 'São Paulo', nameEn: 'Sao Paulo', lat: -23.55, lon: -46.63, keyNode: true },
-        { nameEs: 'Houston', nameEn: 'Houston', lat: 29.76, lon: -95.36 },
-        { nameEs: 'New York', nameEn: 'New York', lat: 40.71, lon: -74.00 },
-        { nameEs: 'Los Angeles', nameEn: 'Los Angeles', lat: 33.74, lon: -118.27 },
-        { nameEs: 'México', nameEn: 'Mexico', lat: 19.43, lon: -99.13 },
-        { nameEs: 'Panamá', nameEn: 'Panama', lat: 8.98, lon: -79.52 },
-        { nameEs: 'Colombia', nameEn: 'Colombia', lat: 4.71, lon: -74.07 },
-        { nameEs: 'Caribe', nameEn: 'Caribbean', lat: 18.46, lon: -69.93 },
-        { nameEs: 'España', nameEn: 'Spain', lat: 40.41, lon: -3.70 },
-        { nameEs: 'Rotterdam', nameEn: 'Rotterdam', lat: 51.92, lon: 4.47 },
-        { nameEs: 'Reino Unido', nameEn: 'UK', lat: 51.50, lon: -0.12 },
-        { nameEs: 'EAU', nameEn: 'UAE', lat: 25.20, lon: 55.27 },
-        { nameEs: 'Singapur', nameEn: 'Singapore', lat: 1.35, lon: 103.82 },
-        { nameEs: 'Asia Oriental', nameEn: 'East Asia', lat: 35.67, lon: 139.65 }
+        { nameEs: 'MIAMI HQ', nameEn: 'MIAMI HQ', lat: 25.76, lon: -80.19, hq: true, showLabel: true, lx: 8, ly: 3, align: 'left' },
+        { nameEs: 'Venezuela', nameEn: 'Venezuela', lat: 10.48, lon: -66.90, keyNode: true, showLabel: true, lx: 8, ly: 3, align: 'left' },
+        { nameEs: 'Brasil', nameEn: 'Brazil', lat: -15.79, lon: -47.88, keyNode: true, showLabel: true, lx: 8, ly: 2, align: 'left' },
+        { nameEs: 'São Paulo', nameEn: 'Sao Paulo', lat: -23.55, lon: -46.63, keyNode: true, showLabel: true, lx: 8, ly: 5, align: 'left' },
+        { nameEs: 'Houston', nameEn: 'Houston', lat: 29.76, lon: -95.36, showLabel: true, lx: -7, ly: 6, align: 'right' },
+        { nameEs: 'New York', nameEn: 'New York', lat: 40.71, lon: -74.00, showLabel: true, lx: 7, ly: 2, align: 'left' },
+        { nameEs: 'Los Ángeles', nameEn: 'Los Angeles', lat: 33.74, lon: -118.27, showLabel: true, lx: -7, ly: -4, align: 'right' },
+        { nameEs: 'México', nameEn: 'Mexico', lat: 19.43, lon: -99.13, showLabel: true, lx: -7, ly: 5, align: 'right' },
+        { nameEs: 'Panamá', nameEn: 'Panama', lat: 8.98, lon: -79.52, showLabel: true, lx: -7, ly: 1, align: 'right' },
+        { nameEs: 'Colombia', nameEn: 'Colombia', lat: 4.71, lon: -74.07, showLabel: true, lx: -7, ly: 6, align: 'right' },
+        { nameEs: 'Caribe', nameEn: 'Caribbean', lat: 18.46, lon: -69.93, showLabel: true, lx: 7, ly: 1, align: 'left' },
+        { nameEs: 'España', nameEn: 'Spain', lat: 40.41, lon: -3.70, showLabel: true, lx: 7, ly: 4, align: 'left' },
+        { nameEs: 'Rotterdam', nameEn: 'Rotterdam', lat: 51.92, lon: 4.47, showLabel: true, lx: 7, ly: 4, align: 'left' },
+        { nameEs: 'Reino Unido', nameEn: 'UK', lat: 51.50, lon: -0.12, showLabel: true, lx: -7, ly: -1, align: 'right' },
+        { nameEs: 'EAU', nameEn: 'UAE', lat: 25.20, lon: 55.27, showLabel: true, lx: 7, ly: 3, align: 'left' },
+        { nameEs: 'Singapur', nameEn: 'Singapore', lat: 1.35, lon: 103.82, showLabel: true, lx: 7, ly: 3, align: 'left' },
+        { nameEs: 'Asia Oriental', nameEn: 'East Asia', lat: 35.67, lon: 139.65, showLabel: true, lx: 7, ly: 3, align: 'left' }
       ];
 
       function project3D(latDeg, lonDeg, R, cx, cy) {
@@ -826,24 +826,58 @@
 
         for (var rIdx = 0; rIdx < worldRings.length; rIdx++) {
           var ring = worldRings[rIdx];
+          var pts3 = [];
           var visCount = 0;
-          var projPts = [];
           for (var pIdx = 0; pIdx < ring.length; pIdx++) {
             var pt = project3D(ring[pIdx][0], ring[pIdx][1], R, cx, cy);
-            if (pt.z > 0) visCount++;
-            else {
-              var dx = pt.x - cx, dy = pt.y - cy;
-              var dist = Math.sqrt(dx * dx + dy * dy) || 1;
-              pt.x = cx + (dx / dist) * R;
-              pt.y = cy + (dy / dist) * R;
-            }
-            projPts.push(pt);
+            var rx3 = pt.x - cx, ry3 = pt.y - cy, rz3 = pt.z;
+            if (rz3 >= 0) visCount++;
+            pts3.push({ x: rx3, y: ry3, z: rz3 });
           }
-          if (visCount < 2) continue;
+          if (visCount === 0) continue;
+          var polyPts = [];
+          if (visCount === pts3.length) {
+            for (var aIdx = 0; aIdx < pts3.length; aIdx++) {
+              polyPts.push({ x: cx + pts3[aIdx].x, y: cy + pts3[aIdx].y });
+            }
+          } else {
+            var clipped = [];
+            var n3 = pts3.length;
+            for (var cIdx = 0; cIdx < n3; cIdx++) {
+              var p1 = pts3[cIdx], p2 = pts3[(cIdx + 1) % n3];
+              if (p1.z >= 0) clipped.push({ x: p1.x, y: p1.y, limb: false });
+              if ((p1.z >= 0 && p2.z < 0) || (p1.z < 0 && p2.z >= 0)) {
+                var tClip = p1.z / (p1.z - p2.z);
+                var ix = p1.x + tClip * (p2.x - p1.x);
+                var iy = p1.y + tClip * (p2.y - p1.y);
+                var idist = Math.sqrt(ix * ix + iy * iy) || 1;
+                clipped.push({ x: (ix / idist) * R, y: (iy / idist) * R, limb: true });
+              }
+            }
+            if (clipped.length < 3) continue;
+            var mClip = clipped.length;
+            for (var mIdx = 0; mIdx < mClip; mIdx++) {
+              var c1 = clipped[mIdx], c2 = clipped[(mIdx + 1) % mClip];
+              var prevVis = !clipped[(mIdx - 1 + mClip) % mClip].limb;
+              polyPts.push({ x: cx + c1.x, y: cy + c1.y });
+              if (c1.limb && c2.limb && prevVis) {
+                var ang1 = Math.atan2(c1.y, c1.x), ang2 = Math.atan2(c2.y, c2.x);
+                var dAng = ang2 - ang1;
+                while (dAng > Math.PI) dAng -= Math.PI * 2;
+                while (dAng < -Math.PI) dAng += Math.PI * 2;
+                var aSteps = Math.floor(Math.abs(dAng) / 0.14);
+                for (var sIdx = 1; sIdx <= aSteps; sIdx++) {
+                  var angStep = ang1 + dAng * (sIdx / (aSteps + 1));
+                  polyPts.push({ x: cx + Math.cos(angStep) * R, y: cy + Math.sin(angStep) * R });
+                }
+              }
+            }
+          }
+          if (polyPts.length < 3) continue;
           gctx.beginPath();
-          for (var q = 0; q < projPts.length; q++) {
-            if (q === 0) gctx.moveTo(projPts[q].x, projPts[q].y);
-            else gctx.lineTo(projPts[q].x, projPts[q].y);
+          for (var q = 0; q < polyPts.length; q++) {
+            if (q === 0) gctx.moveTo(polyPts[q].x, polyPts[q].y);
+            else gctx.lineTo(polyPts[q].x, polyPts[q].y);
           }
           gctx.closePath();
           gctx.fill();
@@ -893,23 +927,33 @@
         for (var k = 0; k < networkNodes.length; k++) {
           var node = networkNodes[k];
           var np = project3D(node.lat, node.lon, R, cx, cy);
-          if (np.z > 0) {
+          if (np.z > 4) {
+            var limbAlpha = Math.min(1, np.z / 24);
+            gctx.globalAlpha = limbAlpha;
             gctx.beginPath();
-            var rad = node.hq ? 5.6 : (node.keyNode ? 4.3 : 3.1);
+            var rad = node.hq ? 5.6 : (node.keyNode ? 4.3 : 3.2);
             gctx.arc(np.x, np.y, rad, 0, Math.PI * 2);
             gctx.fillStyle = (node.hq || node.keyNode) ? '#F7D060' : '#FFFFFF';
             gctx.fill();
-            if (node.hq || node.keyNode) {
-              gctx.strokeStyle = '#B31942';
-              gctx.lineWidth = node.hq ? 2.2 : 1.7;
-              gctx.stroke();
-            }
+            gctx.strokeStyle = (node.hq || node.keyNode) ? '#B31942' : '#051933';
+            gctx.lineWidth = node.hq ? 2.2 : (node.keyNode ? 1.7 : 1.1);
+            gctx.stroke();
+
             if (node.showLabel) {
               var lbl = currentLang === 'es' ? node.nameEs : node.nameEn;
-              gctx.fillStyle = node.hq ? '#FFFFFF' : '#F7D060';
-              gctx.font = 'bold 10px sans-serif';
-              gctx.fillText(lbl, np.x + 7, np.y + 3.5);
+              var tx = np.x + (node.lx !== undefined ? node.lx : 7);
+              var ty = np.y + (node.ly !== undefined ? node.ly : 3);
+              gctx.textAlign = node.align || 'left';
+              gctx.font = (node.hq || node.keyNode) ? '700 10.5px Inter, -apple-system, sans-serif' : '600 9.5px Inter, -apple-system, sans-serif';
+              gctx.lineJoin = 'round';
+              gctx.strokeStyle = 'rgba(4, 18, 38, 0.92)';
+              gctx.lineWidth = 3.0;
+              gctx.strokeText(lbl, tx, ty);
+              gctx.fillStyle = node.hq ? '#FFFFFF' : (node.keyNode ? '#F7D060' : '#E2E8F0');
+              gctx.fillText(lbl, tx, ty);
             }
+            gctx.globalAlpha = 1;
+            gctx.textAlign = 'left';
           }
         }
         requestAnimationFrame(drawGlobe);
