@@ -1,0 +1,36 @@
+{
+  "generated_date": "2026-11-28",
+  "eia_date": "2026-11-24",
+  "products": {
+    "ulsd": {
+      "ref": "1,137.70 USD/t",
+      "chg": "-0.55%",
+      "srcEs": "US Gulf Spot, EIA (24 nov 2026)",
+      "srcEn": "US Gulf Spot, EIA (24 Nov 2026)"
+    },
+    "jeta1": {
+      "ref": "1,124.27 USD/t",
+      "chg": "0.00%",
+      "srcEs": "US Gulf Spot, EIA (24 nov 2026)",
+      "srcEn": "US Gulf Spot, EIA (24 Nov 2026)"
+    },
+    "gasoline": {
+      "ref": "101.18 USD/bbl",
+      "chg": "+1.52%",
+      "srcEs": "US Gulf Spot, EIA (24 nov 2026)",
+      "srcEn": "US Gulf Spot, EIA (24 Nov 2026)"
+    },
+    "lpg": {
+      "ref": "40.91 USD/bbl",
+      "chg": "-0.71%",
+      "srcEs": "Mont Belvieu, EIA (24 nov 2026)",
+      "srcEn": "Mont Belvieu, EIA (24 Nov 2026)"
+    },
+    "lng": {
+      "ref": "26.64 USD/MMBtu",
+      "chg": "+20.87%",
+      "srcEs": "Asia LNG y TTF, FMI",
+      "srcEn": "Asia LNG & TTF, IMF"
+    }
+  }
+}

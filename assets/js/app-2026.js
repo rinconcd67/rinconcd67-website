@@ -381,8 +381,10 @@
         renderVeti();
       }
 
-      document.getElementById('btnLangEs').addEventListener('click', function() { applyLanguage('es'); });
-      document.getElementById('btnLangEn').addEventListener('click', function() { applyLanguage('en'); });
+      var bEsTop = document.getElementById('btnLangEs');
+      var bEnTop = document.getElementById('btnLangEn');
+      if (bEsTop) bEsTop.addEventListener('click', function() { applyLanguage('es'); });
+      if (bEnTop) bEnTop.addEventListener('click', function() { applyLanguage('en'); });
       document.querySelectorAll('.lang-switch-es').forEach(function(b) { b.addEventListener('click', function() { applyLanguage('es'); }); });
       document.querySelectorAll('.lang-switch-en').forEach(function(b) { b.addEventListener('click', function() { applyLanguage('en'); }); });
 
@@ -428,7 +430,7 @@
           var btnTxt = currentLang === 'es' ? 'Alcance Técnico >' : 'Technical Scope >';
           var imgClass = item.contain ? 'w-full h-full object-contain p-4 bg-white' : 'w-full h-full object-cover';
           return '<article class="bg-white rounded-xl border border-slate-200 overflow-hidden card-elevate flex flex-col">' +
-            '<div class="aspect-[4/3] bg-slate-100 overflow-hidden border-b border-slate-100">' +
+            '<div class="w-full aspect-[4/3] bg-slate-100 overflow-hidden border-b border-slate-100 shrink-0">' +
               '<img src="' + item.img + '" alt="' + title + '" class="' + imgClass + '" />' +
             '</div>' +
             '<div class="p-5 flex-1 flex flex-col justify-between gap-3">' +
@@ -716,9 +718,16 @@
       });
 
       var globeCanvas = document.getElementById('globe3d');
-      var gctx = globeCanvas.getContext('2d');
-      var rotY = -1.12;
-      var rotX = 0.13;
+      var gctx = globeCanvas ? globeCanvas.getContext('2d') : null;
+      var GLOBE_W = 460, GLOBE_H = 360;
+      if (globeCanvas && gctx) {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        globeCanvas.width = GLOBE_W * dpr;
+        globeCanvas.height = GLOBE_H * dpr;
+        gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      var rotY = 1.08;
+      var rotX = 0.10;
       var isDragging = false;
       var lastX = 0, lastY = 0;
 
@@ -755,9 +764,10 @@
 
       var tick = 0;
       function drawGlobe() {
+        if (!globeCanvas || !gctx) return;
         tick += 0.013;
-        if (!isDragging) rotY += 0.0032;
-        var w = globeCanvas.width, h = globeCanvas.height;
+        if (!isDragging) rotY -= 0.0018;
+        var w = GLOBE_W, h = GLOBE_H;
         var cx = w / 2, cy = h / 2 - 8;
         var R = 134;
         gctx.clearRect(0, 0, w, h);
@@ -853,14 +863,17 @@
         for (var j = 1; j < networkNodes.length; j++) {
           var nd = networkNodes[j];
           var tPt = project3D(nd.lat, nd.lon, R, cx, cy);
-          if (mPt.z > -25 || tPt.z > -25) {
+          if (mPt.z > -30 && tPt.z > -30) {
             var midLat = (miami.lat + nd.lat) / 2;
-            var midLon = (miami.lon + nd.lon) / 2;
+            var dLon = nd.lon - miami.lon;
+            if (dLon > 180) dLon -= 360;
+            if (dLon < -180) dLon += 360;
+            var midLon = miami.lon + dLon / 2;
             var ctrl = project3D(midLat, midLon, R * 1.26, cx, cy);
 
-            gctx.strokeStyle = j % 2 === 0 ? '#E5A91A' : '#FB7185';
-            gctx.globalAlpha = 0.72;
-            gctx.lineWidth = 1.5;
+            gctx.strokeStyle = nd.keyNode ? '#F7D060' : (j % 2 === 0 ? '#E5A91A' : '#FB7185');
+            gctx.globalAlpha = nd.keyNode ? 0.92 : 0.72;
+            gctx.lineWidth = nd.keyNode ? 2.1 : 1.45;
             gctx.beginPath();
             gctx.moveTo(mPt.x, mPt.y);
             gctx.quadraticCurveTo(ctrl.x, ctrl.y, tPt.x, tPt.y);
@@ -902,14 +915,31 @@
         requestAnimationFrame(drawGlobe);
       }
 
-      globeCanvas.addEventListener('mousedown', function(e) { isDragging = true; lastX = e.clientX; lastY = e.clientY; });
-      window.addEventListener('mouseup', function() { isDragging = false; });
-      window.addEventListener('mousemove', function(e) {
-        if (!isDragging) return;
-        rotY += (e.clientX - lastX) * 0.008;
-        rotX = Math.max(-0.68, Math.min(0.68, rotX + (e.clientY - lastY) * 0.006));
-        lastX = e.clientX; lastY = e.clientY;
-      });
+      if (globeCanvas) {
+        globeCanvas.addEventListener('mousedown', function(e) { isDragging = true; lastX = e.clientX; lastY = e.clientY; });
+        window.addEventListener('mouseup', function() { isDragging = false; });
+        window.addEventListener('mousemove', function(e) {
+          if (!isDragging) return;
+          rotY += (e.clientX - lastX) * 0.008;
+          rotX = Math.max(-0.68, Math.min(0.68, rotX + (e.clientY - lastY) * 0.006));
+          lastX = e.clientX; lastY = e.clientY;
+        });
+        globeCanvas.addEventListener('touchstart', function(e) {
+          if (e.touches && e.touches.length === 1) {
+            isDragging = true;
+            lastX = e.touches[0].clientX;
+            lastY = e.touches[0].clientY;
+          }
+        }, { passive: true });
+        window.addEventListener('touchend', function() { isDragging = false; }, { passive: true });
+        globeCanvas.addEventListener('touchmove', function(e) {
+          if (!isDragging || !e.touches || e.touches.length !== 1) return;
+          rotY += (e.touches[0].clientX - lastX) * 0.008;
+          rotX = Math.max(-0.68, Math.min(0.68, rotX + (e.touches[0].clientY - lastY) * 0.006));
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+        }, { passive: true });
+      }
 
       var savedLang = null;
       try { savedLang = localStorage.getItem('rcd67-lang'); } catch(e) {}
